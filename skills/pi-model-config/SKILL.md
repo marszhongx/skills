@@ -23,13 +23,15 @@ description: Maintain pi's custom provider and model configuration in ~/.pi/agen
 ## Updating a provider's model list
 
 1. Fetch `<baseUrl>/models` with that provider's `apiKey` and diff it against `models.json`.
-2. Look up specs for the new models (next section). Delete models the gateway no longer serves.
+2. Look up specs for the new models (next section), and cap `maxTokens` at the channel's `max_completion_tokens` limit when it has one. Delete models the gateway no longer serves.
 3. Edit `models.json` with 2-space indent, then validate the JSON (`python3 -m json.tool ~/.pi/agent/models.json`).
-4. Report what was added and removed, where the specs came from, and any known issues. Reopen `/model` for the change to take effect.
+4. Report what was added and removed, where the specs came from, the channel's `max_completion_tokens` limit if it applies, and any known issues. Reopen `/model` for the change to take effect.
 
 ## Where to find specs
 
-Check these in order.
+Channel limits come first. If the gateway's `/models` response includes `max_output_tokens` or `max_completion_tokens`, or an upstream error rejects a request with `max_completion_tokens` must be ≤ N (for example AxonHub returns `必须 ≤ 262144`), use that ceiling for `maxTokens` even when OpenRouter, models.dev, or pi's catalog report a larger value. If no limit is advertised, probe with a large `max_completion_tokens`; the 400 response gives the exact ceiling. Do not raise `maxTokens` back to the published value on a later sync while the channel still enforces its cap.
+
+For the remaining specs, check these in order.
 
 1. OpenRouter: `https://openrouter.ai/api/v1/models`. Match by name, since the id may differ in case or prefix (fireworks serves `accounts/fireworks/models/deepseek-v4p1-flash`, which OpenRouter lists as `deepseek/deepseek-v4.1-flash`). Take `architecture.input_modalities`, `context_length`, `top_provider.max_completion_tokens`, and `reasoning.supported_efforts`.
 2. models.dev: the page `https://models.dev/models/<lab>/<model>/` (Context, Output limit, Input), or `https://models.dev/api.json`.
