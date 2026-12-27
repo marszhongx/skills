@@ -1,26 +1,26 @@
 # skills
 
-Agent skills I maintain, in the layout skills.sh expects, so `npx skills` can install them.
+我维护的 agent skills，目录结构符合 skills.sh 的约定，可以直接用 `npx skills` 安装。
 
-## Install
+## 安装
 
 ```bash
-npx skills add marszhongx/skills --list                        # see what is in the repo
-npx skills add marszhongx/skills --skill pi-model-config -g    # one skill, available in every project
-npx skills add marszhongx/skills --all                         # everything, into the current project
+npx skills add marszhongx/skills --list                  # 查看仓库里有哪些 skill
+npx skills add marszhongx/skills --skill model-config -g  # 安装单个 skill，全局可用
+npx skills add marszhongx/skills --all                   # 全部安装到当前项目
 ```
 
-Add `-a <agent>` to target a specific agent, for example `-a claude-code` or `-a pi`. Without it the CLI asks, or installs to the agents it detects. `npx skills update` pulls newer versions and `npx skills remove` uninstalls.
+加 `-a <agent>` 可指定目标 agent，例如 `-a claude-code`。不加的话 CLI 会询问，或自动安装到检测到的 agent。`npx skills update` 拉取新版本，`npx skills remove` 卸载。
 
 ## Skills
 
-| Skill | What it does |
+| Skill | 作用 |
 | --- | --- |
-| `pi-model-config` | Keeps pi's custom provider and model config current in `~/.pi/agent/models.json`, plus `defaultThinkingLevel` in settings: syncing a gateway's model list, adding a provider, looking up specs, setting thinking levels |
+| `model-config` | 获取 OpenAI 兼容网关的模型列表，与当前列表做 diff，并从渠道限制、OpenRouter、models.dev 查询模型规格（上下文窗口、输出上限、输入模态、推理档位） |
 
-## Working on a skill
+## 开发 skill
 
 ```bash
-npx skills add ./ --list                             # check what the CLI discovers
-npx skills add ./ --skill pi-model-config -y --copy  # local test install
+npx skills add ./ --list                          # 检查 CLI 能发现哪些 skill
+npx skills add ./ --skill model-config -y --copy  # 本地测试安装
 ```
